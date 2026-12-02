@@ -41,6 +41,9 @@ class Match:
                 return card
         return None
 
+    def periods(self) -> list[int]:
+        return sorted(int(p) for p in self.events["period"].unique())
+
     def score(self) -> dict:
         goals = self._goals(self.events[self.events["period"] != SHOOTOUT])
         return {team: int((goals["team"] == team).sum()) for team in self.teams}

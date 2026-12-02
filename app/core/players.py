@@ -152,7 +152,7 @@ def players_table(match: Match, period: int | None = None) -> pd.DataFrame:
         stats = player_stats(match, player["nome_completo"], period)
         rows.append({"nome_completo": player["nome_completo"], "jogador": player["nome"],
                      "time": player["time"], **stats})
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=["nome_completo", "jogador", "time", *STATS])
 
 
 def ranking(match: Match, stat: str, period: int | None = None, top: int = 5) -> list[dict]:
