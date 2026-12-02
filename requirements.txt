@@ -1,0 +1,11 @@
+statsbombpy>=1.22,<2
+pandas>=2.2
+requests>=2.31
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.7,<3
+streamlit>=1.40,<2
+langchain>=1.0,<2
+langchain-google-genai>=4.0,<5
+langgraph>=1.0,<2
+python-dotenv>=1.0
