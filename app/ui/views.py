@@ -65,7 +65,7 @@ def explorer(match):
     counts = frame.groupby(["periodo", "time"], sort=False).size().reset_index(name="quantidade")
     st.bar_chart(counts.rename(columns={"time": "Time"}), x="periodo", y="quantidade", color="Time",
                  stack=False, sort=False, x_label="Período", y_label="Quantidade")
-    st.dataframe(frame.drop(columns="tipo", errors="ignore").rename(columns=EVENT_COLUMNS),
+    st.dataframe(frame.rename(columns=EVENT_COLUMNS),
                  hide_index=True, width="stretch")
 
 
