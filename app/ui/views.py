@@ -62,9 +62,9 @@ def explorer(match):
         st.info("Nenhum evento com esses filtros.")
         return
     frame = pd.DataFrame(events)
-    st.bar_chart(frame.groupby(["periodo", "time"]).size().reset_index(name="quantidade"),
-                 x="periodo", y="quantidade", color="time", stack=False,
-                 x_label="Período", y_label="Quantidade")
+    counts = frame.groupby(["periodo", "time"], sort=False).size().reset_index(name="quantidade")
+    st.bar_chart(counts.rename(columns={"time": "Time"}), x="periodo", y="quantidade", color="Time",
+                 stack=False, sort=False, x_label="Período", y_label="Quantidade")
     st.dataframe(frame.drop(columns="tipo", errors="ignore").rename(columns=EVENT_COLUMNS),
                  hide_index=True, width="stretch")
 
