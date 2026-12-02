@@ -1,3 +1,5 @@
+from functools import cached_property
+
 import pandas as pd
 
 from app.core.match_data import get_match_lineups, get_match_raw_data
@@ -31,6 +33,32 @@ class Match:
             for row in squad.itertuples():
                 nickname = row.player_nickname
                 self.display_names[row.player_name] = nickname if pd.notna(nickname) else row.player_name
+
+    @cached_property
+    def regular_events(self) -> pd.DataFrame:
+        return self.events[self.events["period"] != SHOOTOUT]
+
+    @cached_property
+    def _events_by_player(self) -> dict:
+        return dict(tuple(self.regular_events.groupby("player")))
+
+    def player_events(self, player: str) -> pd.DataFrame:
+        return self._events_by_player.get(player, self.regular_events.iloc[0:0])
+
+    @cached_property
+    def period_lengths(self) -> dict[int, int]:
+        events = self.regular_events
+        seconds = events["minute"] * 60 + events["second"]
+        return {int(p): int(s.max()) - PERIOD_START[int(p)] * 60 for p, s in seconds.groupby(events["period"])}
+
+    @cached_property
+    def starters(self) -> set[str]:
+        lineups = self.events.loc[self.events["type"] == "Starting XI", "tactics"]
+        return {item["player"]["name"] for tactics in lineups for item in tactics["lineup"]}
+
+    @cached_property
+    def substitutions(self) -> pd.DataFrame:
+        return self.regular_events[self.regular_events["type"] == "Substitution"]
 
     def name(self, player):
         return self.display_names.get(player, player) if pd.notna(player) else None

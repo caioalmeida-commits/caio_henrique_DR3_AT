@@ -32,7 +32,7 @@ def overview(match):
     chosen = st.multiselect("Mostrar", kinds, default=kinds, key=f"main_{match.match_id}")
     events = [e for e in context["eventos_principais"] if e["tipo"] in chosen]
     if events:
-        st.dataframe(pd.DataFrame(events).rename(columns=EVENT_COLUMNS), hide_index=True, width="stretch")
+        st.dataframe(pd.DataFrame(events).fillna("").rename(columns=EVENT_COLUMNS), hide_index=True, width="stretch")
     else:
         st.info("Nenhum evento para os tipos escolhidos.")
     if context["cobrancas_disputa_penaltis"]:

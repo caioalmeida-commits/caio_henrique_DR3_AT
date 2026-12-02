@@ -4,7 +4,7 @@ import pandas as pd
 
 from app.core.errors import AmbiguousPlayerError, PlayerNotFoundError
 from app.core.events import category_mask
-from app.core.match import PERIOD_START, SHOOTOUT, Match
+from app.core.match import PERIOD_START, Match
 
 STATS = {
     "minutos_jogados": "Minutos jogados",
@@ -68,12 +68,6 @@ def find_player(match: Match, query: str) -> dict:
     return found[0]
 
 
-def _period_lengths(match: Match) -> dict[int, int]:
-    events = match.events[match.events["period"] != SHOOTOUT]
-    seconds = events["minute"] * 60 + events["second"]
-    return {int(p): int(s.max()) - PERIOD_START[int(p)] * 60 for p, s in seconds.groupby(events["period"])}
-
-
 def _elapsed(lengths: dict, row: pd.Series) -> int:
     period = int(row["period"])
     before = sum(length for p, length in lengths.items() if p < period)
@@ -81,19 +75,15 @@ def _elapsed(lengths: dict, row: pd.Series) -> int:
 
 
 def minutes_played(match: Match, player: str, period: int | None = None) -> int:
-    events = match.events[match.events["period"] != SHOOTOUT]
-    lengths = _period_lengths(match)
+    lengths = match.period_lengths
     total = sum(lengths.values())
-    start = None
-    for tactics in events.loc[events["type"] == "Starting XI", "tactics"]:
-        if any(item["player"]["name"] == player for item in tactics["lineup"]):
-            start = 0
-    entered = events[(events["type"] == "Substitution") & (events["substitution_replacement"] == player)]
+    start = 0 if player in match.starters else None
+    entered = match.substitutions[match.substitutions["substitution_replacement"] == player]
     if start is None and not entered.empty:
         start = _elapsed(lengths, entered.iloc[0])
     if start is None:
         return 0
-    own = events[events["player"] == player]
+    own = match.player_events(player)
     sent_off = own["foul_committed_card"].isin(["Red Card", "Second Yellow"]) | own[
         "bad_behaviour_card"].isin(["Red Card", "Second Yellow"])
     exits = own[(own["type"] == "Substitution") | sent_off]
@@ -106,7 +96,7 @@ def minutes_played(match: Match, player: str, period: int | None = None) -> int:
 
 
 def player_stats(match: Match, player: str, period: int | None = None) -> dict:
-    events = match.events[(match.events["player"] == player) & (match.events["period"] != SHOOTOUT)]
+    events = match.player_events(player)
     if period:
         events = events[events["period"] == period]
     passes = events[events["type"] == "Pass"]
