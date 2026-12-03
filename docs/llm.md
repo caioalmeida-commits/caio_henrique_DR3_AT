@@ -11,7 +11,7 @@
 
 ## Tratamento de erros (`app/core/llm.py`)
 
-Tempo limite de 60 segundos, até 2 novas tentativas, modelo reserva (`gemini-3.5-flash-lite`) quando o principal está sobrecarregado e mensagens próprias para chave ausente, chave recusada, limite de uso, modelo indisponível e resposta vazia.
+Tempo limite de 60 segundos, até 2 novas tentativas, modelo reserva (`gemini-3.5-flash-lite`) quando o principal está sobrecarregado ou sem cota e mensagens próprias para chave ausente, chave recusada, limite de uso, modelo indisponível e resposta vazia.
 
 ## Agente ReAct (`app/core/agent.py`)
 

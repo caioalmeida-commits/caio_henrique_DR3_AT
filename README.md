@@ -35,7 +35,7 @@ GEMINI_MODEL=gemini-3.8-flash
 GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 ```
 
-As duas variáveis de modelo são opcionais. O reserva é usado quando o principal está sobrecarregado.
+As duas variáveis de modelo são opcionais. O reserva é usado quando o principal está sobrecarregado ou sem cota.
 
 ## Execução
 

@@ -28,9 +28,13 @@ def is_overloaded(error: Exception) -> bool:
     return any(code in str(error) for code in OVERLOAD_CODES)
 
 
+def is_rate_limited(error: Exception) -> bool:
+    return any(code in str(error) for code in ("429", "RESOURCE_EXHAUSTED"))
+
+
 def llm_failure(error: Exception, model: str) -> LLMError:
     text = str(error)
-    if "429" in text or "RESOURCE_EXHAUSTED" in text:
+    if is_rate_limited(error):
         reason = "Limite de uso do modelo atingido. Aguarde e tente de novo."
     elif any(code in text for code in ("401", "403", "API_KEY_INVALID", "API key not valid")):
         reason = "Chave de API recusada pelo modelo."
@@ -44,7 +48,7 @@ def llm_failure(error: Exception, model: str) -> LLMError:
 
 
 def run_with_fallback(task):
-    """Executa a tarefa no modelo principal e, se ele estiver sobrecarregado, no reserva."""
+    """Executa a tarefa no modelo principal e, se ele estiver sobrecarregado ou sem cota, no reserva."""
     names = list(dict.fromkeys([gemini_model(), gemini_fallback_model()]))
     for name in names:
         model = get_model(name)
@@ -53,7 +57,8 @@ def run_with_fallback(task):
         except AppError:
             raise
         except Exception as error:
-            if not is_overloaded(error) or name == names[-1]:
+            retriable = is_overloaded(error) or is_rate_limited(error)
+            if not retriable or name == names[-1]:
                 raise llm_failure(error, name) from error
 
 
