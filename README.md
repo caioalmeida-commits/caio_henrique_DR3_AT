@@ -32,9 +32,10 @@ Crio um arquivo `.env` na raiz (ele não vai para o Git):
 ```
 GOOGLE_API_KEY=minha-chave
 GEMINI_MODEL=gemini-3.8-flash
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 ```
 
-`GEMINI_MODEL` é opcional.
+As duas variáveis de modelo são opcionais. O reserva é usado quando o principal está sobrecarregado.
 
 ## Execução
 

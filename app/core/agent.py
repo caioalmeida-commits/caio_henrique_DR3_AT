@@ -10,9 +10,9 @@ from app.core.tools import build_tools
 MAX_STEPS = 15
 
 
-def build_agent(match: Match, model=None):
+def build_agent(match: Match, model):
     system_prompt = prompts.AGENT_PROMPT.format(match=" x ".join(match.teams))
-    return create_agent(model or llm.get_model(), tools=build_tools(match), system_prompt=system_prompt)
+    return create_agent(model, tools=build_tools(match), system_prompt=system_prompt)
 
 
 def ask_agent(match: Match, question: str, history: list[dict] | None = None, model=None) -> dict:
@@ -21,13 +21,14 @@ def ask_agent(match: Match, question: str, history: list[dict] | None = None, mo
         for m in history or []
     ]
     messages.append(HumanMessage(question))
-    agent = build_agent(match, model)
-    try:
-        result = agent.invoke({"messages": messages}, {"recursion_limit": MAX_STEPS})
-    except GraphRecursionError as error:
-        raise LLMError("O agente passou do limite de passos. Reformule a pergunta.") from error
-    except Exception as error:
-        raise llm.llm_failure(error) from error
+
+    def run(chosen):
+        try:
+            return build_agent(match, chosen).invoke({"messages": messages}, {"recursion_limit": MAX_STEPS})
+        except GraphRecursionError as error:
+            raise LLMError("O agente passou do limite de passos. Reformule a pergunta.") from error
+
+    result = run(model) if model else llm.run_with_fallback(run)
 
     new_messages = result["messages"][len(messages):]
     steps, calls = [], {}
