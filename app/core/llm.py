@@ -48,7 +48,6 @@ def llm_failure(error: Exception, model: str) -> LLMError:
 
 
 def run_with_fallback(task):
-    """Executa a tarefa no modelo principal e, se ele estiver sobrecarregado ou sem cota, no reserva."""
     names = list(dict.fromkeys([gemini_model(), gemini_fallback_model()]))
     for name in names:
         model = get_model(name)

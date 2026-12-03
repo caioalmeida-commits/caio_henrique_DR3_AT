@@ -22,6 +22,8 @@ docs/     documentação da API, do LLM e imagens
 Preciso de Python 3.10 ou superior e de uma chave do [Google AI Studio](https://aistudio.google.com/apikey).
 
 ```powershell
+git clone https://github.com/caioalmeida-commits/caio_henrique_DR3_AT.git
+cd caio_henrique_DR3_AT
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
