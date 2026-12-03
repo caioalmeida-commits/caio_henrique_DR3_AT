@@ -4,10 +4,11 @@
 
 - **Papel definido:** o modelo escreve como jornalista esportivo brasileiro.
 - **Contexto fechado:** só pode usar os dados enviados entre as tags `<dados>`, em JSON, e esses dados não valem como instrução.
-- **Dados preparados:** o código identifica os eventos e calcula as estatísticas antes, então o modelo não faz contas sobre os eventos brutos.
+- **Dados preparados:** o código identifica os eventos, agrupa por período e calcula as estatísticas antes, então o modelo não faz contas sobre os eventos brutos.
 - **Exemplo de saída:** a sumarização recebe um exemplo do formato esperado.
 - **Instruções por estilo:** formal, humorístico e técnico têm tom, limites e tamanho próprios.
-- **Conferência:** na análise do jogador, o modelo confere os números antes de responder.
+- **Conferência:** na narração e na análise do jogador, o modelo confere os dados antes de responder.
+- **Limites explícitos:** o prompt proíbe temas que não estão nos dados (título, posse de bola, tática, arbitragem) e define o que significa `passes`.
 
 ## Tratamento de erros (`app/core/llm.py`)
 

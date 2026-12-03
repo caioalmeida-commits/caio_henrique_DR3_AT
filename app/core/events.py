@@ -1,6 +1,6 @@
 import pandas as pd
 
-from app.core.match import CARD_NAMES, PERIOD_NAMES, SHOOTOUT, Match, minute_label
+from app.core.match import CARD_NAMES, PERIOD_NAMES, SHOOTOUT, Match, minute_label, period_numbers
 
 CATEGORIES = ["gol", "assistencia", "cartao", "substituicao", "finalizacao", "passe",
               "desarme", "interceptacao", "falta", "drible"]
@@ -60,7 +60,7 @@ def list_events(match: Match, category: str, player: str | None = None,
     if team:
         events = events[events["team"] == team]
     if period:
-        events = events[events["period"] == period]
+        events = events[events["period"].isin(period_numbers(period))]
     return [describe_event(match, row, category) for _, row in events.iterrows()]
 
 
@@ -123,6 +123,7 @@ def team_stats(match: Match) -> dict:
         completed = int(passes["pass_outcome"].isna().sum())
         result[team] = {
             "passes": len(passes),
+            "passes_completos": completed,
             "precisao_passes_pct": round(100 * completed / len(passes), 1) if len(passes) else 0.0,
             "finalizacoes": len(shots),
             "finalizacoes_no_gol": int(shots["shot_outcome"].isin(["Goal", "Saved", "Saved to Post"]).sum()),
@@ -149,4 +150,5 @@ def match_context(match: Match) -> dict:
         "eventos_principais": main_events(match),
         "cobrancas_disputa_penaltis": shootout_kicks(match),
         "estatisticas_times": team_stats(match),
+        "sobre_as_estatisticas": "Totais da partida inteira, sem a disputa de pênaltis. passes = tentados.",
     }

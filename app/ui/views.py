@@ -14,7 +14,7 @@ STYLES = {"Formal": "formal", "Humorístico": "humoristico", "Técnico": "tecnic
 HIGHLIGHTS = ["minutos_jogados", "passes", "finalizacoes", "desarmes", "gols", "assistencias"]
 COMPARE_DEFAULT = ["passes", "passes_completos", "finalizacoes", "finalizacoes_no_gol", "gols",
                    "assistencias", "desarmes", "interceptacoes", "recuperacoes"]
-TEAM_LABELS = {"passes": "Passes", "precisao_passes_pct": "Precisão de passe (%)",
+TEAM_LABELS = {"passes": "Passes", "passes_completos": "Passes completos", "precisao_passes_pct": "Precisão de passe (%)",
                "finalizacoes": "Finalizações", "finalizacoes_no_gol": "Finalizações no gol",
                "xg": "xG", "desarmes": "Desarmes", "interceptacoes": "Interceptações",
                "faltas": "Faltas", "cartoes": "Cartões"}

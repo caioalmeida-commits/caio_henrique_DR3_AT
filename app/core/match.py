@@ -9,6 +9,7 @@ PERIOD_START = {1: 0, 2: 45, 3: 90, 4: 105}
 PERIOD_NAMES = {1: "1º tempo", 2: "2º tempo", 3: "1º tempo da prorrogação",
                 4: "2º tempo da prorrogação", 5: "Disputa de pênaltis"}
 SHOOTOUT = 5
+EXTRA_TIME = 6
 
 OPTIONAL_COLUMNS = [
     "player", "shot_outcome", "shot_type", "shot_statsbomb_xg", "shot_key_pass_id",
@@ -95,6 +96,10 @@ class Match:
                 if result[first] != result[second]:
                     return max(result, key=result.get)
         return None
+
+
+def period_numbers(period: int) -> tuple[int, ...]:
+    return (3, 4) if period == EXTRA_TIME else (period,)
 
 
 def minute_label(period: int, minute: int) -> str:

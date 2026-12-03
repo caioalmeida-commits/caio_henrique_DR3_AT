@@ -26,7 +26,8 @@ def build_tools(match: Match) -> list:
     @tool
     def consultar_eventos(tipo: Category, jogador: str = "", time: str = "", periodo: int = 0) -> str:
         """Lista e conta eventos de um tipo, com filtro opcional por jogador, time e período.
-        periodo: 0 = todos, 1 e 2 = tempos normais, 3 e 4 = prorrogação, 5 = disputa de pênaltis.
+        periodo: 0 = todos, 1 e 2 = tempos normais, 3 e 4 = cada tempo da prorrogação,
+        5 = disputa de pênaltis, 6 = prorrogação inteira.
         time: um dos dois times da partida, escrito como em visao_geral."""
         if time and time not in match.teams:
             return f"Time inválido. Times da partida: {', '.join(match.teams)}."
@@ -42,13 +43,14 @@ def build_tools(match: Match) -> list:
     @tool
     def ranking_jogadores(estatistica: Stat, periodo: int = 0, quantidade: int = 5) -> str:
         """Ranking dos jogadores em uma estatística, incluindo empates.
-        periodo: 0 = partida toda, 1 e 2 = tempos normais, 3 e 4 = prorrogação."""
+        periodo: 0 = partida toda, 1 e 2 = tempos normais, 3 e 4 = cada tempo da prorrogação,
+        6 = prorrogação inteira."""
         found = ranking(match, estatistica, periodo or None, max(1, min(quantidade, 20)))
         return _json(found) if found else "Nenhum jogador registrou essa estatística no período."
 
     @tool
     def perfil_jogador(jogador: str, periodo: int = 0) -> str:
-        """Estatísticas de um jogador. periodo: 0 = partida toda, 1 a 4 = um período."""
+        """Estatísticas de um jogador. periodo: 0 = partida toda, 1 a 4 = um período, 6 = prorrogação inteira."""
         try:
             return _json(player_profile(match, jogador, periodo or None))
         except AppError as error:
@@ -56,7 +58,7 @@ def build_tools(match: Match) -> list:
 
     @tool
     def comparar_jogadores(jogador_a: str, jogador_b: str, periodo: int = 0) -> str:
-        """Compara as estatísticas de dois jogadores. periodo: 0 = partida toda, 1 a 4 = um período."""
+        """Compara as estatísticas de dois jogadores. periodo: 0 = partida toda, 1 a 4 = um período, 6 = prorrogação inteira."""
         try:
             first = player_profile(match, jogador_a, periodo or None)
             second = player_profile(match, jogador_b, periodo or None)

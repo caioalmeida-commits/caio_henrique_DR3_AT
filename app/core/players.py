@@ -4,7 +4,7 @@ import pandas as pd
 
 from app.core.errors import AmbiguousPlayerError, PlayerNotFoundError
 from app.core.events import category_mask
-from app.core.match import PERIOD_START, Match
+from app.core.match import PERIOD_START, Match, period_numbers
 
 STATS = {
     "minutos_jogados": "Minutos jogados",
@@ -89,16 +89,17 @@ def minutes_played(match: Match, player: str, period: int | None = None) -> int:
     exits = own[(own["type"] == "Substitution") | sent_off]
     end = _elapsed(lengths, exits.iloc[0]) if not exits.empty else total
     if period:
-        period_start = sum(length for p, length in lengths.items() if p < period)
+        numbers = period_numbers(period)
+        period_start = sum(length for p, length in lengths.items() if p < numbers[0])
         start = max(start, period_start)
-        end = min(end, period_start + lengths.get(period, 0))
+        end = min(end, period_start + sum(lengths.get(p, 0) for p in numbers))
     return max(0, round((end - start) / 60))
 
 
 def player_stats(match: Match, player: str, period: int | None = None) -> dict:
     events = match.player_events(player)
     if period:
-        events = events[events["period"] == period]
+        events = events[events["period"].isin(period_numbers(period))]
     passes = events[events["type"] == "Pass"]
     shots = events[events["type"] == "Shot"]
     completed = int(passes["pass_outcome"].isna().sum())
